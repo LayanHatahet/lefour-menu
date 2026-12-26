@@ -6,6 +6,16 @@
 const fs = require('fs');
 const out = process.argv[2] || 'public';
 
+/* Empreinte de deploiement. Elle ne sert a rien d autre qu a faire changer
+   le corps du document — donc son ETag — a chaque build. Sans elle, une
+   modification qui ne touche que les en-tetes (vercel.json) n atteint
+   jamais un navigateur qui a deja la page : il revalide, recoit un 304
+   sans en-tetes, et garde les anciens. Voir le commentaire de ce patch. */
+const BUILD_STAMP = new Date().toISOString();
+function stamp(doc) {
+  return doc.replace('</head>', `<!-- build ${BUILD_STAMP} -->\n</head>`);
+}
+
 const htmlPath = `${out}/index.html`;
 let html = fs.readFileSync(htmlPath, 'utf8');
 
@@ -198,18 +208,18 @@ for (const [lng, m] of Object.entries(META)) {
   doc = doc.replace(/(src|href)="(assets\/|js\/|css\/)/g, '$1="/$2');
 
   fs.mkdirSync(`${out}/${lng}`, { recursive: true });
-  fs.writeFileSync(`${out}/${lng}/index.html`, doc);
+  fs.writeFileSync(`${out}/${lng}/index.html`, stamp(doc));
   console.log(`wrote /${lng}/index.html  (lang=${lng} dir=${m.dir})`);
 }
 
 /* the French document is the root; /fr is the same page, just addressable */
 const frDoc = injectMenuLd(html, 'fr', SITE);
-fs.writeFileSync(htmlPath, frDoc);
+fs.writeFileSync(htmlPath, stamp(frDoc));
 console.log('wrote /index.html');
 
 fs.mkdirSync(`${out}/fr`, { recursive: true });
 fs.writeFileSync(`${out}/fr/index.html`,
-  frDoc.replace(/(src|href)="(assets\/|js\/|css\/)/g, (m, a, p) => `${a}="/${p}`));
+  stamp(frDoc.replace(/(src|href)="(assets\/|js\/|css\/)/g, (m, a, p) => `${a}="/${p}`)));
 console.log('wrote /fr/index.html');
 
 /* ── 3. prix lisibles par le serveur ───────────────────────
