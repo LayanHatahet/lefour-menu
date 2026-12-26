@@ -67,6 +67,6 @@ qawarma, duplex, choco-banane, makdous, sharhat.
 
 ## Pour les mettre en ligne
 1. Ouvrir **lefourboulangerie.com/admin**
-2. Mot de passe : `lefour2026`
+2. Mot de passe : demandez-le a Layan (il n est plus ecrit dans le depot)
 3. Onglet **Photos** → *Home page photo* / *Restaurant gallery* / *Dish photos*
 4. La photo apparaît sur le site en moins d'une minute

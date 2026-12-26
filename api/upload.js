@@ -16,10 +16,19 @@ const PUBLIC = (process.env.BLOB_PUBLIC_BASE
   || `https://${String((process.env.BLOB_READ_WRITE_TOKEN || '').split('_')[3] || '').toLowerCase()}.public.blob.vercel-storage.com`).replace(/\/+$/, '');
 const MANIFEST = 'config/photos.json';
 
-const FALLBACK_ADMIN = 'lefour2026';
 
 function token() { return process.env.BLOB_READ_WRITE_TOKEN || ''; }
-function adminKey() { return process.env.ADMIN_PASSWORD || FALLBACK_ADMIN; }
+/* Aucune valeur de repli : le depot est public, un mot de passe ecrit ici
+   ne protegerait rien.
+
+   La valeur de secours n est PAS '' : chaque garde compare l en-tete recu,
+   qui vaut '' quand il est absent, a ce que rend cette fonction. Avec '',
+   une requete sans en-tete aurait ete jugee egale et serait passee — une
+   variable oubliee aurait ouvert le tableau de bord a tout le monde. On
+   rend donc une valeur aleatoire que personne ne peut envoyer : si
+   ADMIN_PASSWORD manque, tout le monde est refuse. */
+const NO_ADMIN_KEY = require('crypto').randomBytes(32).toString('hex');
+function adminKey() { return process.env.ADMIN_PASSWORD || NO_ADMIN_KEY; }
 
 function emptyList() { return { dishes: {}, gallery: [], hero: '' }; }
 
